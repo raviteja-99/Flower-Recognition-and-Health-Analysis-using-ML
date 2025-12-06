@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloraSence - Flower Recognition and Health Analysis using ML</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .upload-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-section {
+            flex: 2;
+            min-width: 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #2E7D32;
+            border-bottom: 2px solid #E8F5E9;
+            padding-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 2px dashed #4CAF50;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            background-color: #E8F5E9;
+        }
+
+        .upload-area i {
+            font-size: 48px;
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+
+        .upload-area p {
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #388E3C;
+        }
+
+        .btn:disabled {
+            background: #A5D6A7;
+            cursor: not-allowed;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 20px auto;
+            display: block;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card {
+            background: #F1F8E9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2E7D32;
+            font-size: 1.3rem;
+        }
+
+        .health-indicator {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .healthy {
+            background: #4CAF50;
+        }
+
+        .moderate {
+            background: #FF9800;
+        }
+
+        .unhealthy {
+            background: #F44336;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .disease-item {
+            background: #FFEBEE;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 3px solid #F44336;
+        }
+
+        .treatment-item {
+            background: #E8F5E9;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 3px solid #4CAF50;
+        }
+
+        .use-item {
+            background: #E3F2FD;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 3px solid #2196F3;
+        }
+
+        .no-disease {
+            background: #E8F5E9;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            color: #2E7D32;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌺 Florasense</h1>
+            <p> Flower Detection & Health Analysis</p>
+        </header>
+
+        <div class="app-container">
+            <div class="upload-section">
+                <h2 class="section-title">Upload Flower Image</h2>
+                <div class="upload-area" id="upload-area">
+                    <i>📷</i>
+                    <p>Drag & drop your flower image here or click to browse</p>
+                    <button class="btn" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept="image/*">
+                </div>
+                <div id="image-preview-container" style="display: none;">
+                    <img id="image-preview" class="image-preview" src="" alt="Preview">
+                    <button class="btn" id="analyze-btn">Analyze Flower</button>
+                </div>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing your flower...</p>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h2 class="section-title">Detailed Analysis Results</h2>
+                <div id="results-container">
+                    <p id="no-results" style="text-align: center; color: #666; padding: 40px;">
+                        Upload a flower image to see detailed analysis results
+                    </p>
+                    
+                    <!-- Species Information -->
+                    <div id="species-result" class="result-card" style="display: none;">
+                        <div class="result-title">🌸 Flower Species Identification</div>
+                        <div id="species-name" style="font-size: 1.4rem; font-weight: bold; margin-bottom: 10px; color: #2E7D32;"></div>
+                        <div id="species-description" style="color: #666; margin-bottom: 15px; line-height: 1.6;"></div>
+                        <div id="confidence" style="font-style: italic; color: #666;"></div>
+                    </div>
+                    
+                    <!-- Health Status -->
+                    <div id="health-result" class="result-card" style="display: none;">
+                        <div class="result-title">💊 Comprehensive Health Analysis</div>
+                        <div id="health-status" style="margin-bottom: 15px;"></div>
+                        <div class="progress-bar">
+                            <div id="health-progress" class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                        <div id="health-score" style="text-align: center; font-weight: bold; margin: 10px 0;"></div>
+                        <div id="health-details" style="margin-top: 10px; color: #666; line-height: 1.6;"></div>
+                    </div>
+
+                    <!-- Disease Detection -->
+                    <div id="disease-result" class="result-card" style="display: none;">
+                        <div class="result-title">🦠 Disease Detection & Analysis</div>
+                        <div id="detected-diseases">
+                            <h4 style="margin: 15px 0 10px 0; color: #D32F2F;">Detected Diseases:</h4>
+                            <div id="diseases-list"></div>
+                        </div>
+                        <div id="disease-treatments">
+                            <h4 style="margin: 15px 0 10px 0; color: #388E3C;">Recommended Treatments:</h4>
+                            <div id="treatments-list"></div>
+                        </div>
+                        <div id="common-diseases">
+                            <h4 style="margin: 15px 0 10px 0; color: #FF9800;">Common Diseases for this Species:</h4>
+                            <div id="common-diseases-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Flower Uses -->
+                    <div id="uses-result" class="result-card" style="display: none;">
+                        <div class="result-title">🌿 Practical Uses & Benefits</div>
+                        <div id="uses-list"></div>
+                    </div>
+                    
+                    <!-- Care Suggestions -->
+                    <div id="care-result" class="result-card" style="display: none;">
+                        <div class="result-title">💡 Personalized Care Guide</div>
+                        <div id="care-suggestions"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Florasense - Advanced Flower Detection & Health Analysis System</p>
+            <p>Powered by Computer Vision & Machine Learning | MRCET CSE-AIML</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+            const browseBtn = document.getElementById('browse-btn');
+            const imagePreviewContainer = document.getElementById('image-preview-container');
+            const imagePreview = document.getElementById('image-preview');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const loading = document.getElementById('loading');
+            const resultsContainer = document.getElementById('results-container');
+            const noResults = document.getElementById('no-results');
+            
+            // Result elements
+            const speciesResult = document.getElementById('species-result');
+            const speciesName = document.getElementById('species-name');
+            const speciesDescription = document.getElementById('species-description');
+            const confidence = document.getElementById('confidence');
+            
+            const healthResult = document.getElementById('health-result');
+            const healthStatus = document.getElementById('health-status');
+            const healthProgress = document.getElementById('health-progress');
+            const healthScore = document.getElementById('health-score');
+            const healthDetails = document.getElementById('health-details');
+            
+            const diseaseResult = document.getElementById('disease-result');
+            const diseasesList = document.getElementById('diseases-list');
+            const treatmentsList = document.getElementById('treatments-list');
+            const commonDiseasesList = document.getElementById('common-diseases-list');
+            
+            const usesResult = document.getElementById('uses-result');
+            const usesList = document.getElementById('uses-list');
+            
+            const careResult = document.getElementById('care-result');
+            const careSuggestions = document.getElementById('care-suggestions');
+
+            let currentImageFile = null;
+
+            // Event listeners for file upload
+            browseBtn.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '#E8F5E9';
+                uploadArea.style.borderColor = '#2E7D32';
+            });
+
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.style.backgroundColor = '';
+                uploadArea.style.borderColor = '#4CAF50';
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+                uploadArea.style.borderColor = '#4CAF50';
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+
+            analyzeBtn.addEventListener('click', analyzeFlower);
+
+            function handleFileSelect(file) {
+                if (!file.type.match('image.*')) {
+                    alert('Please select an image file (JPEG, PNG, etc.)');
+                    return;
+                }
+
+                currentImageFile = file;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreviewContainer.style.display = 'block';
+                    resetResults();
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function resetResults() {
+                noResults.style.display = 'block';
+                speciesResult.style.display = 'none';
+                healthResult.style.display = 'none';
+                diseaseResult.style.display = 'none';
+                usesResult.style.display = 'none';
+                careResult.style.display = 'none';
+            }
+
+            function analyzeFlower() {
+                if (!currentImageFile) {
+                    alert('Please select an image first');
+                    return;
+                }
+
+                loading.style.display = 'block';
+                analyzeBtn.disabled = true;
+
+                // Create FormData to send the image
+                const formData = new FormData();
+                formData.append('image', currentImageFile);
+
+                // Send request to backend
+                fetch('http://localhost:5000/analyze', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    loading.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                    
+                    if (data.success) {
+                        displayResults(data);
+                    } else {
+                        alert('Error analyzing image: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    loading.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                    console.error('Error:', error);
+                    alert('Error analyzing image. Please make sure the backend server is running on http://localhost:5000');
+                });
+            }
+
+            function displayResults(data) {
+                noResults.style.display = 'none';
+                
+                // Display species information
+                speciesName.textContent = data.species;
+                speciesDescription.textContent = data.description;
+                confidence.textContent = `Identification Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+                speciesResult.style.display = 'block';
+                
+                // Display health information
+                const healthClass = data.health.status === 'Healthy' ? 'healthy' : 
+                                  data.health.status === 'Moderately Healthy' ? 'moderate' : 'unhealthy';
+                
+                healthStatus.innerHTML = `Overall Health Status: <span class="health-indicator ${healthClass}">${data.health.status}</span>`;
+                healthProgress.style.width = `${data.health.score}%`;
+                healthScore.textContent = `Comprehensive Health Score: ${data.health.score}/100`;
+                healthDetails.textContent = data.health.details;
+                healthResult.style.display = 'block';
+                
+                // Display disease information
+                displayDiseaseInfo(data);
+                
+                // Display uses information
+                displayUsesInfo(data);
+                
+                // Display care suggestions
+                displayCareSuggestions(data);
+            }
+
+            function displayDiseaseInfo(data) {
+                diseasesList.innerHTML = '';
+                treatmentsList.innerHTML = '';
+                commonDiseasesList.innerHTML = '';
+                
+                if (data.diseases.detected.length > 0) {
+                    data.diseases.detected.forEach(disease => {
+                        diseasesList.innerHTML += `<div class="disease-item">⚠️ ${disease}</div>`;
+                    });
+                    
+                    data.diseases.treatments.forEach(treatment => {
+                        treatmentsList.innerHTML += `<div class="treatment-item">💊 ${treatment}</div>`;
+                    });
+                } else {
+                    diseasesList.innerHTML = '<div class="no-disease">🎉 No diseases detected! Your flower appears to be healthy.</div>';
+                    treatmentsList.innerHTML = '<div class="no-disease">✅ No treatments needed. Continue with regular care.</div>';
+                }
+                
+                // Display common diseases for this species
+                data.diseases.common.forEach(disease => {
+                    commonDiseasesList.innerHTML += `<div class="disease-item">📋 ${disease}</div>`;
+                });
+                
+                diseaseResult.style.display = 'block';
+            }
+
+            function displayUsesInfo(data) {
+                usesList.innerHTML = '';
+                data.uses.forEach(use => {
+                    usesList.innerHTML += `<div class="use-item">🌿 ${use}</div>`;
+                });
+                usesResult.style.display = 'block';
+            }
+
+            function displayCareSuggestions(data) {
+                careSuggestions.innerHTML = data.care_suggestions.map(suggestion => 
+                    `<div style="margin: 10px 0; padding: 12px; background: white; border-radius: 8px; border-left: 4px solid #4CAF50; line-height: 1.5;">
+                        ${suggestion}
+                    </div>`
+                ).join('');
+                careResult.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

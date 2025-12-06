@@ -1,0 +1,6 @@
+venv/ 
+__pycache__/ 
+*.png 
+*.csv 
+requirements\ -\ Copy.txt 
+requirements.txt 

@@ -179,7 +179,6 @@ FloraSense is trained on a custom flower dataset rather than an external source.
 | File | Description |
 |---|---|
 | `flower_dataset.xlsx` | Primary dataset used for model training |
-| `flowers_species_dataset.xlsx` | Reference dataset mapping flower species labels and metadata |
 
 Corresponding flower images used during training/testing are stored in the `flower_images/` folder, and trained model artifacts (CNN / SVM / Random Forest) are saved under `trained_models/`.
 
